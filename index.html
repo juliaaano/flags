@@ -894,6 +894,7 @@ body {
                 disableAllOptions();
                 const previousTiers = [...state.unlockedTiers];
                 state.conquered.add(state.currentFlag.code);
+                saveState();
                 state.unlockedTiers = checkTierUnlock(previousTiers);
                 updateProgress();
                 setTimeout(() => showMapOverlay(state.currentFlag.code), 800);
@@ -980,6 +981,33 @@ body {
             return a.length === b.length && a.every((v, i) => v === b[i]);
         }
 
+        function saveState() {
+          const data = {
+            conquered: [...state.conquered],
+            currentFlagCode: state.currentFlag?.code || null,
+          };
+          try {
+            localStorage.setItem('flag-explorer-state', JSON.stringify(data));
+          } catch (e) {
+            console.warn('Save failed:', e);
+          }
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem('flag-explorer-state');
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            if (!data || !Array.isArray(data.conquered)) return false;
+            state.conquered = new Set(data.conquered);
+            state.unlockedTiers = getUnlockedTiers(state.conquered);
+            return true;
+          } catch (e) {
+            console.warn('Load failed, starting fresh:', e);
+            return false;
+          }
+        }
+
         // Button event listeners
         document.getElementById('next-flag-btn').addEventListener('click', () => {
           hideMapOverlay();
@@ -994,7 +1022,26 @@ body {
           showMapOverlay(null);
         });
 
+        document.getElementById('settings-btn').addEventListener('click', () => {
+          document.getElementById('reset-dialog').classList.remove('hidden');
+        });
+
+        document.getElementById('reset-cancel').addEventListener('click', () => {
+          document.getElementById('reset-dialog').classList.add('hidden');
+        });
+
+        document.getElementById('reset-confirm').addEventListener('click', () => {
+          localStorage.removeItem('flag-explorer-state');
+          state.conquered = new Set();
+          state.unlockedTiers = [1];
+          state.currentFlag = null;
+          state.currentOptions = [];
+          document.getElementById('reset-dialog').classList.add('hidden');
+          loadNextFlag();
+        });
+
         // Initialize the game
+        loadState();
         loadMap();
         loadNextFlag();
     </script>
