@@ -1053,6 +1053,9 @@ body {
           state.unlockedTiers = [1];
           state.currentFlag = null;
           state.currentOptions = [];
+          document.querySelectorAll('.country-path').forEach(p => {
+            p.classList.remove('conquered', 'just-conquered');
+          });
           document.getElementById('reset-dialog').classList.add('hidden');
           loadNextFlag();
         });
