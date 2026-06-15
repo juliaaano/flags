@@ -6,7 +6,342 @@
     <title>Flag Quiz Game</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
-        /* CSS will be added in Task 2 */
+        * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #fdf6e3;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+#app {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  margin-bottom: 12px;
+}
+
+#progress {
+  font-size: 14px;
+  font-weight: 700;
+  color: #888;
+}
+
+#mini-map-btn, #settings-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+#mini-map-btn:hover, #settings-btn:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+#quiz {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+#flag-container {
+  width: 100%;
+  aspect-ratio: 4/3;
+  max-height: 40vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  padding: 16px;
+}
+
+#flag {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+#options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  width: 100%;
+  padding: 18px 24px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  border: 3px solid #e0d8c8;
+  border-radius: 14px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: #f5f0e6;
+  transform: scale(1.02);
+}
+
+.option-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.option-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.option-btn.correct {
+  background: #d4edda;
+  border-color: #28a745;
+  color: #155724;
+}
+
+.option-btn.wrong {
+  background: #fce4e4;
+  border-color: #dc3545;
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+#map-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(253, 246, 227, 0.97);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  z-index: 100;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+#map-overlay.hidden {
+  display: none;
+}
+
+#map-header {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+#map-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #333;
+}
+
+#close-map-btn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 8px;
+  color: #666;
+  transition: background 0.2s;
+}
+
+#close-map-btn:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+#map-container {
+  flex: 1;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+#world-map {
+  width: 100%;
+  height: 100%;
+}
+
+.country-path {
+  fill: #ddd;
+  stroke: #fff;
+  stroke-width: 0.5;
+  transition: fill 0.4s ease;
+}
+
+.country-path.conquered {
+  fill: #2eaadc;
+}
+
+.country-path.just-conquered {
+  fill: #f5a623;
+  animation: pulse-country 1s ease-in-out 3;
+}
+
+@keyframes pulse-country {
+  0%, 100% { fill: #f5a623; }
+  50% { fill: #ffcc02; }
+}
+
+#next-flag-btn {
+  margin-top: 16px;
+  padding: 16px 48px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  background: #2eaadc;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+
+#next-flag-btn:hover {
+  background: #1a8fbf;
+  transform: scale(1.05);
+}
+
+#next-flag-btn.hidden {
+  display: none;
+}
+
+#confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confetti-fall 1.2s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+#reset-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 300;
+}
+
+#reset-dialog.hidden {
+  display: none;
+}
+
+#reset-dialog-content {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  max-width: 320px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+#reset-dialog-content p {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: #333;
+}
+
+#reset-confirm, #reset-cancel {
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 0 6px;
+}
+
+#reset-confirm {
+  background: #dc3545;
+  color: #fff;
+}
+
+#reset-cancel {
+  background: #e0d8c8;
+  color: #333;
+}
+
+.completion-msg {
+  text-align: center;
+  padding: 32px;
+}
+
+.completion-msg h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .option-btn { font-size: 18px; padding: 14px 18px; }
+  #next-flag-btn { font-size: 18px; padding: 14px 36px; }
+}
     </style>
 </head>
 <body>
