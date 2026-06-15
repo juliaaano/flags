@@ -660,6 +660,62 @@ body {
             return tiers;
         }
 
+        // TopoJSON decoder
+        function decodeTopology(topo) {
+          const { scale, translate } = topo.transform;
+
+          const arcs = topo.arcs.map(arc => {
+            let x = 0, y = 0;
+            return arc.map(([dx, dy]) => {
+              x += dx;
+              y += dy;
+              return [x * scale[0] + translate[0], y * scale[1] + translate[1]];
+            });
+          });
+
+          function arcCoords(idx) {
+            if (idx >= 0) return arcs[idx];
+            return [...arcs[~idx]].reverse();
+          }
+
+          function ring(indices) {
+            const coords = [];
+            indices.forEach(idx => {
+              const c = arcCoords(idx);
+              coords.push(...(coords.length ? c.slice(1) : c));
+            });
+            return coords;
+          }
+
+          const geoms = topo.objects.countries.geometries;
+          return geoms.map(g => {
+            let coordinates;
+            if (g.type === 'Polygon') {
+              coordinates = g.arcs.map(ring);
+            } else if (g.type === 'MultiPolygon') {
+              coordinates = g.arcs.map(poly => poly.map(ring));
+            } else {
+              coordinates = [];
+            }
+            return { id: g.id, type: g.type, coordinates };
+          });
+        }
+
+        // Mercator projection and SVG path builder
+        function projectMercator(lon, lat, w, h) {
+          const x = (lon + 180) * (w / 360);
+          const latRad = lat * Math.PI / 180;
+          const y = (h / 2) - (w * Math.log(Math.tan(Math.PI / 4 + latRad / 2)) / (2 * Math.PI));
+          return [x, y];
+        }
+
+        function coordsToSvgPath(ring, w, h) {
+          return ring.map(([lon, lat], i) => {
+            const [x, y] = projectMercator(lon, lat, w, h);
+            return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+          }).join('') + 'Z';
+        }
+
         // UI state and rendering
         let state = {
             conquered: new Set(),
@@ -667,6 +723,65 @@ body {
             currentOptions: [],
             unlockedTiers: [1],
         };
+
+        // Map loading and rendering
+        let mapLoaded = false;
+
+        function loadMap() {
+          fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+            .then(r => r.json())
+            .then(topo => {
+              const features = decodeTopology(topo);
+              const svg = document.getElementById('world-map');
+              const w = 960, h = 500;
+
+              features.forEach(f => {
+                const code = NUMERIC_TO_CODE[f.id];
+                if (!code) return;
+
+                const rings = [];
+                if (f.type === 'Polygon') {
+                  rings.push(f.coordinates[0]);
+                } else if (f.type === 'MultiPolygon') {
+                  f.coordinates.forEach(poly => rings.push(poly[0]));
+                }
+
+                const d = rings.map(r => coordsToSvgPath(r, w, h)).join(' ');
+                if (!d) return;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d);
+                path.setAttribute('id', `country-${code}`);
+                path.classList.add('country-path');
+                svg.appendChild(path);
+              });
+
+              mapLoaded = true;
+              refreshMapHighlights();
+            })
+            .catch(err => console.warn('Map load failed:', err));
+        }
+
+        function refreshMapHighlights() {
+          if (!mapLoaded) return;
+          state.conquered.forEach(code => {
+            const path = document.getElementById(`country-${code}`);
+            if (path) {
+              path.classList.add('conquered');
+              path.classList.remove('just-conquered');
+            }
+          });
+        }
+
+        function highlightNewCountry(code) {
+          if (!mapLoaded) return;
+          refreshMapHighlights();
+          const path = document.getElementById(`country-${code}`);
+          if (path) {
+            path.classList.add('just-conquered');
+            path.classList.remove('conquered');
+          }
+        }
 
         function loadNextFlag() {
             const available = getAvailableFlags(state.conquered, state.unlockedTiers);
@@ -825,6 +940,7 @@ body {
         }
 
         // Initialize the game
+        loadMap();
         loadNextFlag();
     </script>
 </body>
