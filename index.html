@@ -783,6 +783,26 @@ body {
           }
         }
 
+        function showMapOverlay(newCountryCode) {
+          if (newCountryCode) {
+            highlightNewCountry(newCountryCode);
+            document.getElementById('map-title').textContent =
+              COUNTRIES.find(c => c.code === newCountryCode)?.name + ' found!';
+            document.getElementById('next-flag-btn').classList.remove('hidden');
+            document.getElementById('close-map-btn').style.display = 'none';
+          } else {
+            refreshMapHighlights();
+            document.getElementById('map-title').textContent = 'World Map';
+            document.getElementById('next-flag-btn').classList.add('hidden');
+            document.getElementById('close-map-btn').style.display = '';
+          }
+          document.getElementById('map-overlay').classList.remove('hidden');
+        }
+
+        function hideMapOverlay() {
+          document.getElementById('map-overlay').classList.add('hidden');
+        }
+
         function loadNextFlag() {
             const available = getAvailableFlags(state.conquered, state.unlockedTiers);
 
@@ -864,7 +884,7 @@ body {
                 state.conquered.add(state.currentFlag.code);
                 state.unlockedTiers = getUnlockedTiers(state.conquered);
                 updateProgress();
-                setTimeout(() => loadNextFlag(), 1000);
+                setTimeout(() => showMapOverlay(state.currentFlag.code), 800);
             } else {
                 btn.classList.add('wrong');
                 btn.disabled = true;
@@ -938,6 +958,20 @@ body {
         function arraysEqual(a, b) {
             return a.length === b.length && a.every((v, i) => v === b[i]);
         }
+
+        // Button event listeners
+        document.getElementById('next-flag-btn').addEventListener('click', () => {
+          hideMapOverlay();
+          loadNextFlag();
+        });
+
+        document.getElementById('close-map-btn').addEventListener('click', () => {
+          hideMapOverlay();
+        });
+
+        document.getElementById('mini-map-btn').addEventListener('click', () => {
+          showMapOverlay(null);
+        });
 
         // Initialize the game
         loadMap();
