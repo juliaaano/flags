@@ -629,7 +629,90 @@ body {
 
         const TOTAL_FLAGS = COUNTRIES.length;
 
-        // Game logic will be added in subsequent tasks
+        // Game logic functions
+        function getAvailableFlags(conqueredSet, unlockedTiers) {
+            return COUNTRIES.filter(
+                c => unlockedTiers.includes(c.tier) && !conqueredSet.has(c.code)
+            );
+        }
+
+        function generateOptions(correctFlag, pool) {
+            const distractors = pool
+                .filter(c => c.code !== correctFlag.code)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            const options = [correctFlag, ...distractors];
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function getUnlockedTiers(conqueredSet) {
+            const tiers = [1];
+            const tier1Flags = COUNTRIES.filter(c => c.tier === 1);
+            const tier1Conquered = tier1Flags.filter(c => conqueredSet.has(c.code)).length;
+            if (tier1Conquered >= Math.ceil(tier1Flags.length * 0.7)) {
+                tiers.push(2);
+                const tier2Flags = COUNTRIES.filter(c => c.tier === 2);
+                const tier2Conquered = tier2Flags.filter(c => conqueredSet.has(c.code)).length;
+                if (tier2Conquered >= Math.ceil(tier2Flags.length * 0.7)) {
+                    tiers.push(3);
+                }
+            }
+            return tiers;
+        }
+
+        // Test suite
+        function runTests() {
+            let passed = 0;
+            let failed = 0;
+
+            function assert(condition, msg) {
+                if (condition) { passed++; }
+                else { failed++; console.error('FAIL:', msg); }
+            }
+
+            // Test getAvailableFlags
+            const conquered1 = ['jp', 'br'];
+            const avail1 = getAvailableFlags(new Set(conquered1), [1]);
+            assert(avail1.length === 28, 'getAvailableFlags: 30 tier1 minus 2 conquered = 28');
+            assert(!avail1.find(f => f.code === 'jp'), 'getAvailableFlags: jp excluded');
+            assert(avail1.every(f => f.tier === 1), 'getAvailableFlags: all tier 1');
+
+            // Test getAvailableFlags with multiple tiers
+            const avail2 = getAvailableFlags(new Set(), [1, 2]);
+            const tier1Count = COUNTRIES.filter(c => c.tier === 1).length;
+            const tier2Count = COUNTRIES.filter(c => c.tier === 2).length;
+            assert(avail2.length === tier1Count + tier2Count, 'getAvailableFlags: tier 1+2 combined');
+
+            // Test generateOptions
+            const flag = { code: 'jp', name: 'Japan', tier: 1 };
+            const pool = COUNTRIES.filter(c => c.tier === 1);
+            const opts = generateOptions(flag, pool);
+            assert(opts.length === 4, 'generateOptions: returns 4 options');
+            assert(opts.some(o => o.code === 'jp'), 'generateOptions: includes correct answer');
+            const uniqueCodes = new Set(opts.map(o => o.code));
+            assert(uniqueCodes.size === 4, 'generateOptions: all options unique');
+
+            // Test getUnlockedTiers
+            const t1Flags = COUNTRIES.filter(c => c.tier === 1);
+            const needed = Math.ceil(t1Flags.length * 0.7);
+            const fewConquered = new Set(t1Flags.slice(0, needed - 1).map(c => c.code));
+            assert(
+                arraysEqual(getUnlockedTiers(fewConquered), [1]),
+                'getUnlockedTiers: tier 2 not yet unlocked'
+            );
+            const enoughConquered = new Set(t1Flags.slice(0, needed).map(c => c.code));
+            assert(
+                arraysEqual(getUnlockedTiers(enoughConquered), [1, 2]),
+                'getUnlockedTiers: tier 2 unlocked at 70%'
+            );
+
+            console.log(`Tests: ${passed} passed, ${failed} failed`);
+            return failed === 0;
+        }
+
+        function arraysEqual(a, b) {
+            return a.length === b.length && a.every((v, i) => v === b[i]);
+        }
     </script>
 </body>
 </html>
