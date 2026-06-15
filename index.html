@@ -718,11 +718,33 @@ body {
                 `${state.conquered.size} / ${TOTAL_FLAGS}`;
         }
 
+        function launchConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#f5a623', '#2eaadc', '#7ed321', '#d0021b', '#9013fe', '#f8e71c'];
+            const pieces = 40;
+
+            for (let i = 0; i < pieces; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.left = `${40 + Math.random() * 20}%`;
+                piece.style.top = `${30 + Math.random() * 10}%`;
+                piece.style.setProperty('--x', `${(Math.random() - 0.5) * 500}px`);
+                piece.style.setProperty('--y', `${-200 + Math.random() * 500}px`);
+                piece.style.setProperty('--r', `${Math.random() * 1080}deg`);
+                piece.style.animationDelay = `${Math.random() * 0.3}s`;
+                container.appendChild(piece);
+            }
+
+            setTimeout(() => { container.innerHTML = ''; }, 1600);
+        }
+
         function handleAnswer(btn, selectedOption) {
             if (btn.disabled) return;
 
             if (selectedOption.code === state.currentFlag.code) {
                 btn.classList.add('correct');
+                launchConfetti();
                 disableAllOptions();
                 state.conquered.add(state.currentFlag.code);
                 state.unlockedTiers = getUnlockedTiers(state.conquered);
