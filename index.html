@@ -11,7 +11,7 @@
 </head>
 <body>
     <div id="header">
-        <div id="progress">0 / 0</div>
+        <div id="progress">0 / 195</div>
         <button id="mini-map-btn" aria-label="Show map">🗺️</button>
         <button id="settings-btn" aria-label="Settings">⚙️</button>
     </div>
@@ -23,23 +23,25 @@
         <div id="options"></div>
     </div>
 
-    <div id="map-overlay" style="display: none;">
+    <div id="map-overlay" class="hidden">
         <div id="map-header">
-            <h2>World Map Progress</h2>
-            <button id="map-close-btn" aria-label="Close map">✕</button>
+            <h2 id="map-title">World Map</h2>
+            <button id="close-map-btn" aria-label="Close map">✕</button>
         </div>
         <div id="map-container">
-            <svg id="world-map" viewBox="0 0 960 500"></svg>
+            <svg id="world-map" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
-        <button id="next-flag-btn">Next Flag</button>
+        <button id="next-flag-btn" class="hidden">Next Flag</button>
     </div>
 
     <div id="confetti-container"></div>
 
-    <div id="reset-dialog" style="display: none;">
-        <p>Are you sure you want to reset all progress?</p>
-        <button id="reset-confirm-btn">Yes, Reset</button>
-        <button id="reset-cancel-btn">Cancel</button>
+    <div id="reset-dialog" class="hidden">
+        <div id="reset-dialog-content">
+            <p>Are you sure you want to reset all progress?</p>
+            <button id="reset-confirm">Yes, Reset</button>
+            <button id="reset-cancel">Cancel</button>
+        </div>
     </div>
 
     <script>
