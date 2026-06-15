@@ -147,7 +147,7 @@ body {
 #map-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(253, 246, 227, 0.97);
+  background: #fdf6e3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -345,6 +345,7 @@ body {
     </style>
 </head>
 <body>
+    <div id="app">
     <div id="header">
         <div id="progress">0 / 195</div>
         <button id="mini-map-btn" aria-label="Show map">🗺️</button>
@@ -378,6 +379,7 @@ body {
             <button id="reset-cancel">Cancel</button>
         </div>
     </div>
+    </div><!-- end #app -->
 
     <script>
         // Complete country data with tier information
