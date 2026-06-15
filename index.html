@@ -660,6 +660,94 @@ body {
             return tiers;
         }
 
+        // UI state and rendering
+        let state = {
+            conquered: new Set(),
+            currentFlag: null,
+            currentOptions: [],
+            unlockedTiers: [1],
+        };
+
+        function loadNextFlag() {
+            const available = getAvailableFlags(state.conquered, state.unlockedTiers);
+
+            if (available.length === 0 && state.conquered.size >= TOTAL_FLAGS) {
+                showCompletion();
+                return;
+            }
+
+            if (available.length === 0) {
+                state.unlockedTiers = getUnlockedTiers(state.conquered);
+                const retryAvailable = getAvailableFlags(state.conquered, state.unlockedTiers);
+                if (retryAvailable.length === 0) {
+                    showCompletion();
+                    return;
+                }
+                state.currentFlag = retryAvailable[Math.floor(Math.random() * retryAvailable.length)];
+            } else {
+                state.currentFlag = available[Math.floor(Math.random() * available.length)];
+            }
+
+            const pool = COUNTRIES.filter(c => state.unlockedTiers.includes(c.tier));
+            state.currentOptions = generateOptions(state.currentFlag, pool);
+
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const flagImg = document.getElementById('flag');
+            flagImg.src = `https://flagcdn.com/w640/${state.currentFlag.code}.png`;
+            flagImg.alt = 'Guess this flag';
+
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+
+            state.currentOptions.forEach((option, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.name;
+                btn.addEventListener('click', () => handleAnswer(btn, option));
+                optionsDiv.appendChild(btn);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').textContent =
+                `${state.conquered.size} / ${TOTAL_FLAGS}`;
+        }
+
+        function handleAnswer(btn, selectedOption) {
+            if (btn.disabled) return;
+
+            if (selectedOption.code === state.currentFlag.code) {
+                btn.classList.add('correct');
+                disableAllOptions();
+                state.conquered.add(state.currentFlag.code);
+                state.unlockedTiers = getUnlockedTiers(state.conquered);
+                updateProgress();
+                setTimeout(() => loadNextFlag(), 1000);
+            } else {
+                btn.classList.add('wrong');
+                btn.disabled = true;
+            }
+        }
+
+        function disableAllOptions() {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function showCompletion() {
+            const quiz = document.getElementById('quiz');
+            quiz.innerHTML = `
+                <div class="completion-msg">
+                    <h2>You learned all the flags!</h2>
+                    <p>Amazing job! You conquered every country.</p>
+                </div>
+            `;
+        }
+
         // Test suite
         function runTests() {
             let passed = 0;
@@ -713,6 +801,9 @@ body {
         function arraysEqual(a, b) {
             return a.length === b.length && a.every((v, i) => v === b[i]);
         }
+
+        // Initialize the game
+        loadNextFlag();
     </script>
 </body>
 </html>
