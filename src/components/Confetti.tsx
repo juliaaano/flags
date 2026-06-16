@@ -11,7 +11,7 @@ interface ConfettiPiece {
   delay: number;
 }
 
-const COLORS = ['#f5a623', '#2eaadc', '#7ed321', '#d0021b', '#9013fe', '#f8e71c'];
+const COLORS = ['#7C4DFF', '#B388FF', '#4CAF50', '#EF5350', '#F8E71C', '#E8DEFF'];
 
 export default function Confetti({ trigger }: { trigger: number }) {
   const [pieces, setPieces] = useState<ConfettiPiece[]>([]);
