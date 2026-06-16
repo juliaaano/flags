@@ -28,14 +28,14 @@ export default function MapOverlay({
   title, mode, features, conqueredSet, justConqueredCode, onNextFlag, onShowFullMap, onClose,
 }: MapOverlayProps) {
   return (
-    <div className="fixed inset-0 bg-bg flex flex-col items-center p-4 z-[100]">
+    <div className="fixed inset-0 bg-bg flex flex-col items-center justify-center p-4 z-[100]">
       {mode === 'found' && justConqueredCode ? (
         <>
           <div className="text-center mb-4">
             <h2 className="text-2xl sm:text-[28px] lg:text-[32px] font-extrabold text-accent">{title}</h2>
             <p className="text-sm text-text-muted mt-1">{conqueredSet.size} / 195</p>
           </div>
-          <div className="flex-1 w-full max-w-[560px] flex items-center justify-center overflow-hidden">
+          <div className="w-full max-w-[560px] flex items-center justify-center overflow-hidden">
             <RegionalMap
               features={features}
               conqueredSet={conqueredSet}
