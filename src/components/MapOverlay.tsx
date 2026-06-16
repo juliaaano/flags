@@ -35,7 +35,7 @@ export default function MapOverlay({
             <h2 className="text-2xl sm:text-[28px] lg:text-[32px] font-extrabold text-accent">{title}</h2>
             <p className="text-sm text-text-muted mt-1">{conqueredSet.size} / 195</p>
           </div>
-          <div className="w-full max-w-[560px] flex items-center justify-center overflow-hidden">
+          <div className="w-full max-w-[560px] max-h-[60vh] flex items-center justify-center overflow-hidden">
             <RegionalMap
               features={features}
               conqueredSet={conqueredSet}
