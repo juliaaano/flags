@@ -62,7 +62,11 @@ export default function App() {
   }
 
   function handleCloseMap() {
-    setShowMap(false);
+    if (justConqueredCode) {
+      handleNextFlag();
+    } else {
+      setShowMap(false);
+    }
   }
 
   function handleShowFullMapFromFound() {
