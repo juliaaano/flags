@@ -79,7 +79,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-bg font-sans flex justify-center items-start p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-[520px] lg:max-w-[560px] min-h-[calc(100vh-2rem)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-4rem)] flex flex-col items-center">
+      <div className="w-full max-w-[520px] lg:max-w-[560px] flex flex-col items-center">
         <Header
           conqueredCount={state.conquered.length}
           totalFlags={TOTAL_FLAGS}

@@ -24,12 +24,12 @@ export default function Quiz({ currentFlag, currentOptions, onCorrect }: QuizPro
   }
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center gap-4 sm:gap-5">
-      <div className="flex-1 w-full flex items-center justify-center py-2">
+    <div className="w-full flex flex-col items-center gap-4 sm:gap-6">
+      <div className="w-full flex items-center justify-center py-4 sm:py-6">
         <img
           src={`https://flagcdn.com/w640/${currentFlag.code}.png`}
           alt="Guess this flag"
-          className="max-w-full max-h-[45vh] rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.12)]"
+          className="max-w-full max-h-[40vh] rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.12)]"
         />
       </div>
       <div className="w-full flex flex-col lg:grid lg:grid-cols-2 gap-2 sm:gap-3">
