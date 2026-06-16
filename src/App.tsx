@@ -87,7 +87,7 @@ export default function App() {
           onShowSettings={() => setShowResetDialog(true)}
         />
         {isCompleted ? (
-          <Completion />
+          <Completion onReset={handleReset} />
         ) : state.currentFlag ? (
           <Quiz
             key={state.currentFlag.code}
