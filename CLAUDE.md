@@ -27,18 +27,21 @@ src/
 │   └── persistence.ts    — localStorage save/load/clear (key: flag-explorer-state)
 ├── map/
 │   ├── topojson.ts       — TopoJSON decoder (decodeTopology)
-│   └── projection.ts     — Mercator projection + SVG path builder (antimeridian splitting, lat clamping)
+│   ├── projection.ts     — Mercator projection + SVG path builder (antimeridian splitting, lat clamping)
+│   └── regions.ts        — Continent bounding boxes + country-to-region mapping (6 regions, 195 countries)
 ├── components/
 │   ├── App.tsx           — Top-level orchestrator: game state, map data fetch, overlay visibility
-│   ├── Header.tsx        — Progress counter + map/settings buttons
-│   ├── Quiz.tsx          — Flag image + option buttons (manages wrong-answer state locally)
-│   ├── OptionButton.tsx  — Single answer button (default/correct/wrong visual states)
-│   ├── MapOverlay.tsx    — Full-screen map overlay (found mode + browse mode)
-│   ├── WorldMap.tsx      — SVG world map with conquered/just-conquered highlights
+│   ├── Header.tsx        — SVG globe/gear icon buttons, progress bar, counter pill badge
+│   ├── Quiz.tsx          — Flag hero layout + numbered option buttons (manages wrong-answer state locally)
+│   ├── OptionButton.tsx  — Numbered answer button with circle badge (default/correct/wrong visual states)
+│   ├── MapOverlay.tsx    — Found mode (regional map + flag pop-out + two buttons) or browse mode (full world map)
+│   ├── RegionalMap.tsx   — Zoomed continent SVG with country highlights and flag pop-out positioned over found country
+│   ├── WorldMap.tsx      — Full SVG world map with conquered/just-conquered highlights
 │   ├── Confetti.tsx      — Confetti animation triggered on correct answer
 │   ├── ResetDialog.tsx   — Modal confirmation for progress reset
-│   └── Completion.tsx    — "You learned all the flags!" screen
+│   └── Completion.tsx    — "You learned all the flags!" screen with globe icon and Play Again button
 ├── tests/game.test.ts    — Vitest tests for pure game logic
+├── tests/regions.test.ts — Vitest tests for region bounding boxes and country-to-region mapping
 ├── index.css             — Tailwind directives, @theme tokens, custom @keyframes, SVG map styles
 └── main.tsx              — React entry point
 ```
@@ -52,7 +55,7 @@ src/
 ## Key Design Decisions
 
 - Country tiers: Tier 1 (~30 well-known), Tier 2 (~67 moderate), Tier 3 (~98 obscure). Tiers unlock at 70% completion of the previous tier.
-- Wrong answers disable the button; child retries until correct. Correct answer shows the world map indefinitely until user clicks "Next Flag".
+- Wrong answers disable the button; child retries until correct. Correct answer shows a regional map (zoomed to the continent) with the country highlighted and its flag floating above it. User can then view the full world map or proceed to the next flag.
 - Map SVG paths are rendered at runtime from TopoJSON, not embedded. The decoder handles antimeridian-crossing countries by splitting paths at 180° longitude jumps, and clamps latitudes to ±85° to avoid mercator pole distortion.
 - Quiz component is keyed on `currentFlag.code` — React unmounts/remounts it on each new flag to reset wrong-answer state.
 
@@ -64,4 +67,4 @@ src/
 
 ## Styling
 
-Tailwind CSS v4 with Vite plugin. Custom theme tokens defined via `@theme` in `src/index.css`. Custom animations (shake, confetti-fall, pulse-country) defined with `@keyframes`. SVG map styles use plain CSS classes (`.country-path`, `.conquered`, `.just-conquered`).
+Tailwind CSS v4 with Vite plugin. Polished playful purple aesthetic (Duolingo/Khan Academy Kids inspired). Custom theme tokens defined via `@theme` in `src/index.css` — purple palette with `bg` (#F8F5FF lavender), `accent` (#7C4DFF purple), `accent-light` (#E8DEFF), `accent-soft` (#B388FF), plus correct/wrong state colors. Custom animations (shake, confetti-fall, pulse-country) defined with `@keyframes`. SVG map styles use plain CSS classes (`.country-path`, `.conquered`, `.just-conquered`, `.outside-region`).
