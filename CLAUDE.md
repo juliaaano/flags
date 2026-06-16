@@ -4,34 +4,57 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A browser-based flag quiz game for young children. The entire application is a single `index.html` file (~1060 lines) with embedded CSS and JS — no build tools, no dependencies, no node_modules.
+A browser-based flag quiz game for young children. Built with Vite, React, TypeScript, and Tailwind CSS.
 
 ## Development
 
-Open `index.html` directly in a browser, or serve it locally:
-
 ```bash
-python3 -m http.server 8080
+npm run dev      # Start Vite dev server with hot reload
+npm run build    # TypeScript check + production build to dist/
+npm run preview  # Serve the built dist/ locally
+npm run test     # Run Vitest test suite
+npm run test:watch  # Run Vitest in watch mode
 ```
-
-There is no build step, linter, or test runner. Game logic is tested via a `runTests()` function callable from the browser console — it asserts against pure functions and logs pass/fail counts.
 
 ## Architecture
 
-Everything lives in one file, structured top-to-bottom as:
+```
+src/
+├── data/countries.ts     — Country data (195 entries) + ISO numeric-to-alpha-2 mapping
+├── game/
+│   ├── logic.ts          — Pure functions: getAvailableFlags, generateOptions, getUnlockedTiers
+│   ├── state.ts          — GameState type, useReducer-based useGameState hook
+│   └── persistence.ts    — localStorage save/load/clear (key: flag-explorer-state)
+├── map/
+│   ├── topojson.ts       — TopoJSON decoder (decodeTopology)
+│   └── projection.ts     — Mercator projection + SVG path builder (antimeridian splitting, lat clamping)
+├── components/
+│   ├── App.tsx           — Top-level orchestrator: game state, map data fetch, overlay visibility
+│   ├── Header.tsx        — Progress counter + map/settings buttons
+│   ├── Quiz.tsx          — Flag image + option buttons (manages wrong-answer state locally)
+│   ├── OptionButton.tsx  — Single answer button (default/correct/wrong visual states)
+│   ├── MapOverlay.tsx    — Full-screen map overlay (found mode + browse mode)
+│   ├── WorldMap.tsx      — SVG world map with conquered/just-conquered highlights
+│   ├── Confetti.tsx      — Confetti animation triggered on correct answer
+│   ├── ResetDialog.tsx   — Modal confirmation for progress reset
+│   └── Completion.tsx    — "You learned all the flags!" screen
+├── tests/game.test.ts    — Vitest tests for pure game logic
+├── index.css             — Tailwind directives, @theme tokens, custom @keyframes, SVG map styles
+└── main.tsx              — React entry point
+```
 
-1. **CSS** (`<style>` block) — layout, animations (shake, confetti, country pulse), responsive breakpoints
-2. **HTML** — `#app` wrapper containing `#quiz` (flag + buttons), `#map-overlay` (SVG world map), `#confetti-container`, `#reset-dialog`
-3. **JS** (`<script>` block), in order:
-   - `COUNTRIES` array (195 entries, each `{code, name, tier}`) and `NUMERIC_TO_CODE` mapping (ISO numeric → alpha-2)
-   - Pure game logic: `getAvailableFlags()`, `generateOptions()`, `getUnlockedTiers()`
-   - `checkTierUnlock()` — tier progression with 70% threshold
-   - TopoJSON decoder (`decodeTopology`) + mercator projection (`projectMercator`, `coordsToSvgPath`) — handles antimeridian splitting and latitude clamping
-   - Game state object and map rendering (`loadMap`, `refreshMapHighlights`, `highlightNewCountry`, `showMapOverlay`)
-   - UI wiring: `loadNextFlag`, `renderQuiz`, `handleAnswer`, `launchConfetti`
-   - Persistence: `saveState`/`loadState` via localStorage key `flag-explorer-state`
-   - Event listeners and initialization (`loadState` → `loadMap` → `loadNextFlag`)
-   - Test suite: `runTests()`, `arraysEqual()`
+### Key principles
+
+- `data/`, `game/`, and `map/` directories contain zero React — pure TypeScript, independently testable.
+- All game logic decisions happen in the reducer and pure functions. Components are presentational.
+- State management uses React `useReducer` + context — no external state library.
+
+## Key Design Decisions
+
+- Country tiers: Tier 1 (~30 well-known), Tier 2 (~67 moderate), Tier 3 (~98 obscure). Tiers unlock at 70% completion of the previous tier.
+- Wrong answers disable the button; child retries until correct. Correct answer shows the world map indefinitely until user clicks "Next Flag".
+- Map SVG paths are rendered at runtime from TopoJSON, not embedded. The decoder handles antimeridian-crossing countries by splitting paths at 180° longitude jumps, and clamps latitudes to ±85° to avoid mercator pole distortion.
+- Quiz component is keyed on `currentFlag.code` — React unmounts/remounts it on each new flag to reset wrong-answer state.
 
 ## External Dependencies (runtime CDN)
 
@@ -39,8 +62,6 @@ Everything lives in one file, structured top-to-bottom as:
 - World map data: `cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json` (TopoJSON)
 - Font: Google Fonts Nunito (400, 700, 800)
 
-## Key Design Decisions
+## Styling
 
-- Country tiers: Tier 1 (~30 well-known), Tier 2 (~67 moderate), Tier 3 (~98 obscure). Tiers unlock at 70% completion of the previous tier.
-- Wrong answers disable the button; child retries until correct. Correct answer shows the world map indefinitely until user clicks "Next Flag".
-- Map SVG paths are rendered at runtime from TopoJSON, not embedded. The decoder handles antimeridian-crossing countries (Russia, Fiji) by splitting paths at 180° longitude jumps, and clamps latitudes to ±85° to avoid mercator pole distortion.
+Tailwind CSS v4 with Vite plugin. Custom theme tokens defined via `@theme` in `src/index.css`. Custom animations (shake, confetti-fall, pulse-country) defined with `@keyframes`. SVG map styles use plain CSS classes (`.country-path`, `.conquered`, `.just-conquered`).
