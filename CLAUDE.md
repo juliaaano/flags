@@ -59,6 +59,10 @@ src/
 - Map SVG paths are rendered at runtime from TopoJSON, not embedded. The decoder handles antimeridian-crossing countries by splitting paths at 180° longitude jumps, and clamps latitudes to ±85° to avoid mercator pole distortion.
 - Quiz component is keyed on `currentFlag.code` — React unmounts/remounts it on each new flag to reset wrong-answer state.
 
+## Deployment
+
+GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`). Builds on push to `main`, deploys `dist/` to `juliaaano.github.io/flags/`. Vite `base` is set to `/flags/` in `vite.config.ts`.
+
 ## External Dependencies (runtime CDN)
 
 - Flag images: `flagcdn.com/w640/{code}.png`
