@@ -24,19 +24,20 @@ export default function Quiz({ currentFlag, currentOptions, onCorrect }: QuizPro
   }
 
   return (
-    <div className="w-full flex flex-col items-center gap-6">
-      <div className="w-full aspect-[4/3] max-h-[40vh] flex justify-center items-center bg-sand rounded-2xl overflow-hidden p-4">
+    <div className="w-full flex-1 flex flex-col items-center gap-4 sm:gap-5">
+      <div className="flex-1 w-full flex items-center justify-center py-2">
         <img
           src={`https://flagcdn.com/w640/${currentFlag.code}.png`}
           alt="Guess this flag"
-          className="max-w-full max-h-full block rounded-sm shadow-[0_2px_12px_rgba(0,0,0,0.15)]"
+          className="max-w-full max-h-[45vh] rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.12)]"
         />
       </div>
-      <div className="w-full flex flex-col gap-3">
-        {currentOptions.map(option => (
+      <div className="w-full flex flex-col lg:grid lg:grid-cols-2 gap-2 sm:gap-3">
+        {currentOptions.map((option, index) => (
           <OptionButton
             key={option.code}
             name={option.name}
+            index={index + 1}
             state={
               answered && option.code === currentFlag.code ? 'correct' :
               wrongAnswers.has(option.code) ? 'wrong' : 'default'
