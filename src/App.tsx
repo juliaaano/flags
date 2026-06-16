@@ -65,6 +65,11 @@ export default function App() {
     setShowMap(false);
   }
 
+  function handleShowFullMapFromFound() {
+    setMapTitle('World Map');
+    setMapMode('browse');
+  }
+
   function handleReset() {
     reset();
     setShowResetDialog(false);
@@ -101,6 +106,7 @@ export default function App() {
           conqueredSet={conqueredSet}
           justConqueredCode={justConqueredCode}
           onNextFlag={handleNextFlag}
+          onShowFullMap={handleShowFullMapFromFound}
           onClose={handleCloseMap}
         />
       )}
