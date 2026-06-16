@@ -28,7 +28,7 @@ export default function MapOverlay({
   title, mode, features, conqueredSet, justConqueredCode, onNextFlag, onShowFullMap, onClose,
 }: MapOverlayProps) {
   return (
-    <div className="fixed inset-0 bg-bg flex flex-col items-center justify-center p-4 z-[100]">
+    <div className="fixed inset-0 bg-bg flex flex-col items-center p-4 sm:p-6 lg:p-8 z-[100]">
       {mode === 'found' && justConqueredCode ? (
         <>
           <div className="text-center mb-4">
