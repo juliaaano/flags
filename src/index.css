@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fdf6e3;
+  --color-sand: #e0d8c8;
+  --color-correct: #d4edda;
+  --color-correct-border: #28a745;
+  --color-correct-text: #155724;
+  --color-wrong: #fce4e4;
+  --color-wrong-border: #dc3545;
+  --color-primary: #2eaadc;
+  --color-primary-dark: #1a8fbf;
+  --color-highlight: #f5a623;
+  --color-highlight-pulse: #ffcc02;
+  --font-sans: 'Nunito', sans-serif;
+  --animate-shake: shake 0.5s ease-in-out;
+  --animate-confetti-fall: confetti-fall 1.2s ease-out forwards;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-country {
+  0%, 100% { fill: #f5a623; }
+  50% { fill: #ffcc02; }
+}
+
+.country-path {
+  fill: #ddd;
+  stroke: #fff;
+  stroke-width: 0.5;
+  transition: fill 0.4s ease;
+}
+
+.country-path.conquered {
+  fill: #2eaadc;
+}
+
+.country-path.just-conquered {
+  fill: #f5a623;
+  animation: pulse-country 1s ease-in-out 3;
+}
