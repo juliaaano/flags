@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fdf6e3;
-  --color-sand: #e0d8c8;
-  --color-correct: #d4edda;
-  --color-correct-border: #28a745;
-  --color-correct-text: #155724;
-  --color-wrong: #fce4e4;
-  --color-wrong-border: #dc3545;
-  --color-primary: #2eaadc;
-  --color-primary-dark: #1a8fbf;
-  --color-highlight: #f5a623;
-  --color-highlight-pulse: #ffcc02;
+  --color-bg: #F8F5FF;
+  --color-surface: #FFFFFF;
+  --color-accent: #7C4DFF;
+  --color-accent-light: #E8DEFF;
+  --color-accent-dark: #5E35B1;
+  --color-accent-soft: #B388FF;
+  --color-correct: #4CAF50;
+  --color-correct-light: #E8F5E9;
+  --color-correct-dark: #2E7D32;
+  --color-wrong: #EF5350;
+  --color-wrong-light: #FFEBEE;
+  --color-text: #333333;
+  --color-text-muted: #999999;
   --font-sans: 'Nunito', sans-serif;
   --animate-shake: shake 0.5s ease-in-out;
   --animate-confetti-fall: confetti-fall 1.2s ease-out forwards;
@@ -37,22 +39,31 @@
 }
 
 @keyframes pulse-country {
-  0%, 100% { fill: #f5a623; }
-  50% { fill: #ffcc02; }
+  0%, 100% { fill: #7C4DFF; }
+  50% { fill: #9C6FFF; }
 }
 
 .country-path {
-  fill: #ddd;
-  stroke: #fff;
+  fill: #E8DEFF;
+  stroke: #D0C4F0;
   stroke-width: 0.5;
   transition: fill 0.4s ease;
 }
 
 .country-path.conquered {
-  fill: #2eaadc;
+  fill: #B388FF;
 }
 
 .country-path.just-conquered {
-  fill: #f5a623;
-  animation: pulse-country 1s ease-in-out 3;
+  fill: #7C4DFF;
+  stroke: #5E35B1;
+  stroke-width: 0.8;
+  animation: pulse-country 2s ease-in-out 3;
+}
+
+.country-path.outside-region {
+  fill: #F0ECF8;
+  stroke: #E0D6F0;
+  stroke-width: 0.2;
+  opacity: 0.5;
 }
